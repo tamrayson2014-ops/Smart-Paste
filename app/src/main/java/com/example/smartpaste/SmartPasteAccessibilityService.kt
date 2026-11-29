@@ -51,10 +51,35 @@ class SmartPasteAccessibilityService : AccessibilityService() {
     }
 
     private fun processClipboardText(rawText: String): String {
-        return rawText
-            .trim()
-            .replace(Regex("\\s+"), " ")
-            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+    val lines = rawText.lines()
+    val resultLines = mutableListOf<String>()
+    var isFirstLine = true
+
+    for (line in lines) {
+        val trimmed = line.trim()
+        if (trimmed.isEmpty()) continue
+
+        if (isFirstLine) {
+            // 1. Copy the first line as-is, then add a blank row
+            resultLines.add(trimmed)
+            resultLines.add("")
+            isFirstLine = false
+        } else {
+            // 2. Take characters until symbols, skip symbols, and take what's left behind
+            // This regex grabs the starting text/word, skips all symbols/punctuation, and grabs the final value/number.
+            val match = Regex("^([\\p{L}\\p{N}]+).*?([\\p{L}\\p{N}]+)$").find(trimmed)
+            
+            if (match != null) {
+                val key = match.groupValues[1].trim()
+                val value = match.groupValues[2].trim()
+                resultLines.add("$key = $value")
+            } else {
+                resultLines.add(trimmed)
+            }
+        }
+    }
+
+    return resultLines.joinToString("\n")
     }
 
     private fun showFloatingPastePopup(node: AccessibilityNodeInfo) {
