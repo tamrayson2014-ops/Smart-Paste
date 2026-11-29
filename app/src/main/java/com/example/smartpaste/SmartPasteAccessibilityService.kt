@@ -1,4 +1,3 @@
-
 package com.example.smartpaste
 
 import android.accessibilityservice.AccessibilityService
